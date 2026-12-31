@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>Chapa Quente | Delivery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
+header{background:#191919;text-align:center;padding:28px 15px;border-bottom:1px solid #80602d}
+.logo{font-size:30px;font-weight:900;color:#d9ae61;letter-spacing:2px}
+.subtitle{font-size:11px;color:#aaa;letter-spacing:3px;margin-top:7px}
+.hero{padding:35px 22px;background:linear-gradient(120deg,#292016,#111);text-align:center}
+.hero h1{font-size:27px;color:#e3bb75;margin:0 0 10px}
+.hero p{color:#ccc;font-size:14px}
+.section{padding:22px 16px}
+.section h2{color:#d9ae61;font-size:21px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding-bottom:12px}
+.categories button{white-space:nowrap;background:#242424;border:1px solid #80602d;color:#e4c58b;padding:10px 15px;border-radius:22px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.product{background:#202020;border:1px solid #38302a;border-radius:12px;overflow:hidden}
+.product .photo{height:125px;background:linear-gradient(135deg,#49301c,#171717);display:flex;align-items:center;justify-content:center;font-size:55px}
+.product .info{padding:12px}
+.product h3{font-size:15px;margin:0 0 7px}
+.product p{font-size:11px;color:#aaa;min-height:30px}
+.price{color:#e5bd76;font-weight:bold;font-size:16px}
+.add{background:#c58d3c;color:#17120b;border:0;border-radius:7px;padding:10px;width:100%;font-weight:bold;margin-top:10px}
+.cart{background:#1c1c1c;border-top:1px solid #8d6a37;padding:20px 16px}
+.cart h2{color:#d9ae61}
+.cart-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #333;font-size:13px}
+.total{font-size:20px;color:#e6bd77;font-weight:bold;margin:18px 0}
+.field{width:100%;padding:13px;margin:6px 0;background:#292929;border:1px solid #555;border-radius:7px;color:white;font-size:14px}
+.finish{background:#d6a34e;color:#17120b;border:0;border-radius:8px;padding:15px;width:100%;font-weight:bold;font-size:15px}
+footer{text-align:center;padding:25px;color:#888;font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">CHAPA QUENTE</div>
+<div class="subtitle">PIZZA • SABOR • EXPERIÊNCIA</div>
+</header>
+
+<div class="hero">
+<h1>Uma experiência deliciosa!</h1>
+<p>Escolha sua pizza favorita e peça sem sair de casa.</p>
+</div>
+
+<section class="section">
+<h2>Nosso cardápio</h2>
+<div class="categories">
+<button onclick="filter('Todas')">Todas</button>
+<button onclick="filter('Tradicional')">Tradicionais</button>
+<button onclick="filter('Especial')">Especiais</button>
+<button onclick="filter('Doce')">Doces</button>
+<button onclick="filter('Bebida')">Bebidas</button>
+</div>
+<div class="products" id="products"></div>
+</section>
+
+<section class="cart" id="carrinho">
+<h2>🛒 Seu pedido</h2>
+<div id="items">Seu carrinho está vazio.</div>
+<div class="total">Total: R$ <span id="total">0,00</span></div>
+
+<h2>Seus dados</h2>
+<input class="field" id="nome" placeholder="Seu nome">
+<input class="field" id="telefone" placeholder="Seu telefone">
+<input class="field" id="endereco" placeholder="Endereço completo">
+<select class="field" id="entrega">
+<option value="Entrega">Entrega em casa</option>
+<option value="Retirada">Retirada no balcão</option>
+</select>
+<select class="field" id="pagamento">
+<option>Pix</option>
+<option>Dinheiro</option>
+<option>Cartão na entrega</option>
+</select>
+<textarea class="field" id="obs" placeholder="Observações do pedido"></textarea>
+<button class="finish" onclick="finalizar()">FINALIZAR PEDIDO</button>
+</section>
+
+<footer>CHAPA QUENTE © 2026<br>Feito para quem ama pizza.</footer>
+
+<script>
+const produtos=[
+{nome:"Mussarela",cat:"Tradicional",desc:"Mussarela, tomate e orégano",preco:39.90,emoji:"🍕"},
+{nome:"Calabresa",cat:"Tradicional",desc:"Calabresa, cebola e mussarela",preco:42.90,emoji:"🍕"},
+{nome:"Frango com Catupiry",cat:"Especial",desc:"Frango desfiado e catupiry",preco:49.90,emoji:"🍕"},
+{nome:"Quatro Queijos",cat:"Especial",desc:"Uma combinação de quatro queijos",preco:52.90,emoji:"🧀"},
+{nome:"Chocolate",cat:"Doce",desc:"Chocolate cremoso",preco:39.90,emoji:"🍫"},
+{nome:"Romeu e Julieta",cat:"Doce",desc:"Queijo e goiabada",preco:42.90,emoji:"🍓"},
+{nome:"Refrigerante",cat:"Bebida",desc:"Refrigerante gelado",preco:8.00,emoji:"🥤"},
+{nome:"Água",cat:"Bebida",desc:"Água mineral",preco:4.00,emoji:"💧"}
+];
+let carrinho=[];
+
+function dinheiro(v){return v.toFixed(2).replace(".",",")}
+
+function mostrar(lista=produtos){
+document.getElementById("products").innerHTML=lista.map((p)=>{
+let i=produtos.indexOf(p);
+return `<div class="product">
+<div class="photo">${p.emoji}</div>
+<div class="info">
+<h3>${p.nome}</h3>
+<p>${p.desc}</p>
+<div class="price">R$ ${dinheiro(p.preco)}</div>
+<button class="add" onclick="adicionar(${i})">ADICIONAR +</button>
+</div></div>`;
+}).join("");
+}
+
+function filter(cat){
+mostrar(cat==="Todas"?produtos:produtos.filter(p=>p.cat===cat));
+}
+
+function adicionar(i){
+carrinho.push(produtos[i]);
+atualizar();
+}
+
+function atualizar(){
+let total=carrinho.reduce((s,p)=>s+p.preco,0);
+document.getElementById("total").textContent=dinheiro(total);
+document.getElementById("items").innerHTML=carrinho.length?
+carrinho.map((p,i)=>`<div class="cart-item">
+<span>${p.nome}</span>
+<span>R$ ${dinheiro(p.preco)}
+<button onclick="remover(${i})">✕</button></span>
+</div>`).join(""):"Seu carrinho está vazio.";
+}
+
+function remover(i){
+carrinho.splice(i,1);
+atualizar();
+}
+
+function finalizar(){
+if(!carrinho.length){alert("Adicione uma pizza ao carrinho!");return}
+let nome=document.getElementById("nome").value.trim();
+let telefone=document.getElementById("telefone").value.trim();
+let endereco=document.getElementById("endereco").value.trim();
+if(!nome||!telefone){alert("Preencha seu nome e telefone.");return}
+if(document.getElementById("entrega").value==="Entrega"&&!endereco){
+alert("Informe seu endereço.");return;
+}
+let total=carrinho.reduce((s,p)=>s+p.preco,0);
+let pedido=carrinho.map(p=>p.nome+" - R$ "+dinheiro(p.preco)).join("\n");
+let mensagem=`🍕 CHAPA QUENTE - NOVO PEDIDO\n\nCliente: ${nome}\nTelefone: ${telefone}\nEndereço: ${endereco||"Retirada no balcão"}\nTipo: ${document.getElementById("entrega").value}\n\nPEDIDO:\n${pedido}\n\nTotal: R$ ${dinheiro(total)}\nPagamento: ${document.getElementById("pagamento").value}\nObservações: ${document.getElementById("obs").value}`;
+alert("A próxima etapa será configurar o WhatsApp oficial da pizzaria.");
+}
+mostrar();
+</script>
+</body>
+</html>
